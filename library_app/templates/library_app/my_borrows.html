@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Borrowed Books</title>
+</head>
+<body>
+    <h1>My Borrowed Books</h1>
+
+    <ul>
+        {% for borrow in borrows %}
+            <li>
+                {{ borrow.book.title }}
+                —
+                {% if borrow.status == "borrowed" %}
+                    Borrowed on {{ borrow.borrow_date }}
+                {% else %}
+                    Returned on {{ borrow.return_date }}
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>You have no borrow history.</li>
+        {% endfor %}
+    </ul>
+
+    <p><a href="{% url 'library_app:book_list' %}">Back to library</a></p>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ book.title }}</title>
+</head>
+<body>
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+            <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h1>{{ book.title }}</h1>
+
+    <p><strong>Author:</strong> {{ book.author }}</p>
+    <p><strong>Genres:</strong>
+        {% for genre in book.genres.all %}
+            {{ genre.name }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+    </p>
+
+    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+
+    {% if active_borrow %}
+        <p><strong>Status:</strong> Borrowed</p>
+
+        {% if request.user == active_borrow.borrower %}
+            <form method="post" action="{% url 'library_app:return_book' book.pk %}">
+            {% csrf_token %}
+                <button type="submit">Return this book</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p><strong>Status:</strong> Available</p>
+
+        {% if request.user.is_authenticated %}
+            <form method="post" action="{% url 'library_app:borrow_book' book.pk %}">
+            {% csrf_token %}
+                <button type="submit">Borrow this book</button>
+            </form>
+        {% else %}
+            <p>Login to borrow this book.</p>
+        {% endif %}
+    {% endif %}
+
+    <p><a href="{% url 'library_app:book_list' %}">Back to books</a></p>
+</body>
+</html>
